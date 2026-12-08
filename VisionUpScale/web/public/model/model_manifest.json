@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-12-08T20:52:00+05:30",
+  "weights_source": "RealESRGAN_x4plus.pth (official 23-RRDB 4x checkpoint)",
+  "architecture": {
+    "name": "ESRGANGenerator (RRDBNet)",
+    "num_rrdb_blocks": 23,
+    "num_features": 64,
+    "growth_channels": 32,
+    "beta": 0.2,
+    "scale_factor": 4,
+    "upsampling": "Nearest-Neighbor 2x + Conv2d (x2)",
+    "generator_parameters": 16697987,
+    "discriminator_parameters": 13077889
+  },
+  "onnx": {
+    "file": "visionupscale_4x.onnx",
+    "opset_version": 17,
+    "size_mb": 63.99,
+    "max_numerical_diff": "8.34e-07 (PyTorch vs ORT on 128x128)"
+  },
+  "evaluation": {
+    "dataset_name": "sample_images (web/public/images)",
+    "summary": {
+      "num_images": 6,
+      "psnr": 22.1855,
+      "ssim": 0.4567,
+      "bicubic_psnr": 22.9191,
+      "bicubic_ssim": 0.4861,
+      "avg_time_sec": 20.7039
+    },
+    "images": [
+      {
+        "image": "bg1.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 20.8001,
+        "esrgan_ssim": 0.3978,
+        "bicubic_psnr": 21.6951,
+        "bicubic_ssim": 0.425,
+        "time_sec": 20.4276
+      },
+      {
+        "image": "bg2.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 22.7366,
+        "esrgan_ssim": 0.5488,
+        "bicubic_psnr": 22.8549,
+        "bicubic_ssim": 0.5498,
+        "time_sec": 22.0415
+      },
+      {
+        "image": "bg3.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 23.7905,
+        "esrgan_ssim": 0.4532,
+        "bicubic_psnr": 24.8046,
+        "bicubic_ssim": 0.4995,
+        "time_sec": 21.834
+      },
+      {
+        "image": "bg4.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 20.3082,
+        "esrgan_ssim": 0.5218,
+        "bicubic_psnr": 22.2172,
+        "bicubic_ssim": 0.6307,
+        "time_sec": 18.8
+      },
+      {
+        "image": "bg5.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 22.6562,
+        "esrgan_ssim": 0.3622,
+        "bicubic_psnr": 24.0869,
+        "bicubic_ssim": 0.4155,
+        "time_sec": 19.0381
+      },
+      {
+        "image": "hero.png",
+        "lr_size": "256x256",
+        "hr_size": "1024x1024",
+        "esrgan_psnr": 22.8212,
+        "esrgan_ssim": 0.4562,
+        "bicubic_psnr": 21.8557,
+        "bicubic_ssim": 0.3959,
+        "time_sec": 22.082
+      }
+    ]
+  }
+}

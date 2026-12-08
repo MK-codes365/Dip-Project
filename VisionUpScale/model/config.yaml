@@ -1,0 +1,118 @@
+# VisionUpscale ESRGAN Training & Export Configuration
+# -----------------------------------------------------
+# Unified configuration used by train.py, train_advanced.py,
+# evaluate.py, export_onnx.py, models/, and datasets/.
+
+project:
+  name: "VisionUpscale"
+  version: "1.0.0"
+  description: "Edge-Based Image Super-Resolution Enhancer"
+
+experiment_name: "esrgan_div2k_4x"
+seed: 42
+scale_factor: 4
+mixed_precision: true
+output_dir: "./outputs"
+
+# =========== Model Configuration ===========
+model:
+  generator:
+    in_channels: 3
+    out_channels: 3
+    num_features: 64
+    num_rrdb_blocks: 23
+    growth_channels: 32
+    beta: 0.2
+    scale_factor: 4
+
+  discriminator:
+    in_channels: 3
+    num_features: 64
+    use_spectral_norm: true
+
+# =========== Dataset Configuration ===========
+dataset:
+  name: "DIV2K"
+  data_root: "./data"
+  train_hr_dir: "./data/DIV2K/DIV2K_train_HR"
+  train_lr_dir: "./data/DIV2K/DIV2K_train_LR"
+  val_hr_dir: "./data/DIV2K/DIV2K_valid_HR"
+  val_lr_dir: "./data/DIV2K/DIV2K_valid_LR"
+  patch_size: 128
+  scale_factor: 4
+  train_split: 0.9
+  num_workers: 4
+  pin_memory: true
+
+  batch_size:
+    train: 16
+    val: 4
+    test: 1
+
+  augmentation:
+    random_crop: true
+    random_horizontal_flip: true
+    random_vertical_flip: true
+    random_rotation: true
+
+# =========== Training Configuration ===========
+training:
+  # Phase 1: PSNR-oriented pre-training (L1 pixel loss)
+  pretrain:
+    enabled: true
+    epochs: 100
+    lr: 0.0002
+    batch_size: 16
+
+  # Phase 2: Perceptual + Relativistic GAN training
+  gan:
+    epochs: 100
+    generator_lr: 0.0001
+    discriminator_lr: 0.0001
+    batch_size: 16
+    scheduler:
+      type: "MultiStepLR"
+      milestones: [50, 100, 150]
+      gamma: 0.5
+
+  # Generator composite loss weights (ESRGAN paper protocol)
+  loss:
+    pixel_weight: 0.01
+    perceptual_weight: 1.0
+    adversarial_weight: 0.005
+
+  clip_grad_norm: 10.0
+  save_checkpoint_every: 10
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./logs"
+  tensorboard: false
+
+  early_stopping:
+    enabled: true
+    patience: 30
+    monitor: "val_psnr"
+    mode: "max"
+    min_delta: 0.001
+
+# =========== Evaluation Configuration ===========
+evaluation:
+  metrics:
+    - "psnr"
+    - "ssim"
+  test_datasets:
+    - "DIV2K_valid"
+    - "samples"
+  results_dir: "./outputs/evaluation"
+  save_comparison: true
+
+# =========== ONNX Export Configuration ===========
+onnx:
+  opset_version: 17
+  input_shape: [1, 3, 64, 64]
+  dynamic_axes:
+    input: {0: "batch_size", 2: "height", 3: "width"}
+    output: {0: "batch_size", 2: "height_4x", 3: "width_4x"}
+  test_inputs:
+    - [1, 3, 64, 64]
+    - [1, 3, 128, 128]
+  export_path: "../web/public/model/visionupscale_4x.onnx"
