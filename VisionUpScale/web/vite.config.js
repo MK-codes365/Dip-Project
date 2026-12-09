@@ -33,6 +33,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           'onnxruntime': ['onnxruntime-web'],
+          'three-vendor': ['three'],
+          'gsap-vendor': ['gsap'],
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'ui-vendor': ['framer-motion', 'lucide-react'],
         },
